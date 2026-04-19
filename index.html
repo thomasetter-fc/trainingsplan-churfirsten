@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trainingsplan – Churfirsten Trail Run Panorama 2026</title>
+<style>
+  :root {
+    --bg: #f0f4f8;
+    --surface: #ffffff;
+    --surface2: #e8edf2;
+    --accent: #0891b2;
+    --accent2: #7c3aed;
+    --green: #16a34a;
+    --orange: #ea580c;
+    --red: #dc2626;
+    --yellow: #ca8a04;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+
+  .hero {
+    background: linear-gradient(135deg, #0ea5e9 0%, #06b6d4 40%, #14b8a6 100%);
+    padding: 2.5rem 1.5rem 2rem;
+    text-align: center;
+    border-bottom: none;
+    position: relative;
+    overflow: hidden;
+    color: #ffffff;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle at 30% 80%, rgba(255,255,255,0.12) 0%, transparent 50%);
+    pointer-events: none;
+  }
+  .hero h1 { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.3rem; position: relative; color: #ffffff; }
+  .hero h1 span { color: #fde68a; }
+  .hero .subtitle { color: rgba(255,255,255,0.85); font-size: 0.95rem; }
+
+  .race-info {
+    display: flex;
+    justify-content: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    margin-top: 1.2rem;
+    position: relative;
+  }
+  .race-info .stat {
+    background: rgba(255,255,255,0.18);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255,255,255,0.25);
+    border-radius: 10px;
+    padding: 0.7rem 1.2rem;
+    text-align: center;
+    min-width: 100px;
+  }
+  .race-info .stat .val { font-size: 1.3rem; font-weight: 700; color: #ffffff; }
+  .race-info .stat .lbl { font-size: 0.75rem; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 0.05em; }
+
+  .countdown-bar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .countdown-bar .days { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+  .countdown-bar .progress-wrap { flex: 1; max-width: 400px; }
+  .countdown-bar .progress-bg { background: var(--surface2); border-radius: 6px; height: 8px; overflow: hidden; }
+  .countdown-bar .progress-fill { height: 100%; background: linear-gradient(90deg, #0891b2, #06b6d4, #14b8a6); border-radius: 6px; transition: width 0.5s; }
+  .countdown-bar .progress-label { font-size: 0.75rem; color: var(--muted); margin-top: 2px; text-align: center; }
+
+  .tabs {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 1rem 1rem 0;
+    flex-wrap: wrap;
+  }
+  .tabs button {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+  .tabs button:hover { border-color: var(--accent); color: var(--text); background: #f8fafc; }
+  .tabs button.active { background: linear-gradient(135deg, #0891b2, #06b6d4); color: #fff; border-color: transparent; font-weight: 600; box-shadow: 0 2px 8px rgba(8,145,178,0.25); }
+
+  .container { max-width: 900px; margin: 0 auto; padding: 1rem 1rem 3rem; }
+
+  .phase-overview {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0.8rem;
+    margin-bottom: 1.5rem;
+  }
+  .phase-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem;
+    border-left: 4px solid var(--accent);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .phase-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+  .phase-card.active { border-color: var(--accent); background: #ecfeff; }
+  .phase-card h3 { font-size: 0.9rem; margin-bottom: 0.3rem; }
+  .phase-card .weeks { font-size: 0.75rem; color: var(--muted); }
+  .phase-card.base { border-left-color: #16a34a; background: linear-gradient(135deg, #ffffff, #f0fdf4); }
+  .phase-card.build { border-left-color: #ea580c; background: linear-gradient(135deg, #ffffff, #fff7ed); }
+  .phase-card.peak { border-left-color: #dc2626; background: linear-gradient(135deg, #ffffff, #fef2f2); }
+  .phase-card.taper { border-left-color: #7c3aed; background: linear-gradient(135deg, #ffffff, #f5f3ff); }
+  .phase-card.race { border-left-color: #ca8a04; background: linear-gradient(135deg, #ffffff, #fefce8); }
+
+  .week-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 1rem;
+    overflow: hidden;
+    transition: all 0.2s;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .week-header {
+    padding: 0.8rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+  .week-header:hover { background: #f8fafc; }
+  .week-header .left { display: flex; align-items: center; gap: 0.8rem; }
+  .week-header .wnum { font-weight: 700; font-size: 1rem; }
+  .week-header .phase-badge {
+    font-size: 0.7rem;
+    padding: 2px 8px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    font-weight: 600;
+  }
+  .phase-badge.base { background: #dcfce7; color: #15803d; }
+  .phase-badge.build { background: #ffedd5; color: #c2410c; }
+  .phase-badge.peak { background: #fee2e2; color: #b91c1c; }
+  .phase-badge.taper { background: #ede9fe; color: #6d28d9; }
+  .phase-badge.race { background: #fef9c3; color: #a16207; }
+  .week-header .right { display: flex; align-items: center; gap: 1rem; }
+  .week-header .km-total { font-size: 0.85rem; color: var(--accent); font-weight: 600; }
+  .week-header .arrow { color: var(--muted); transition: transform 0.2s; }
+  .week-header .arrow.open { transform: rotate(180deg); }
+  .week-header .week-progress { display: flex; gap: 3px; }
+  .week-header .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--surface2); border: 1px solid var(--border);
+    transition: all 0.2s;
+  }
+  .week-header .dot.done { background: #16a34a; border-color: #16a34a; }
+
+  .week-body { display: none; padding: 0 1rem 1rem; }
+  .week-body.open { display: block; }
+
+  .day-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.8rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid #e2e8f0;
+  }
+  .day-row:last-child { border-bottom: none; }
+  .day-row .check {
+    width: 22px; height: 22px; border-radius: 6px;
+    border: 2px solid var(--border);
+    cursor: pointer; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    margin-top: 2px;
+    transition: all 0.2s;
+    background: transparent;
+    color: transparent;
+    font-size: 13px;
+  }
+  .day-row .check:hover { border-color: #16a34a; }
+  .day-row .check.done { background: #16a34a; border-color: #16a34a; color: #fff; }
+  .day-row .day-info { flex: 1; }
+  .day-row .day-name { font-weight: 600; font-size: 0.85rem; }
+  .day-row .day-date { font-size: 0.75rem; color: var(--muted); }
+  .day-row .workout-type {
+    font-size: 0.7rem; padding: 1px 6px; border-radius: 4px;
+    display: inline-block; margin-left: 0.5rem; font-weight: 600;
+  }
+  .wt-easy { background: #dcfce7; color: #15803d; }
+  .wt-long { background: #cffafe; color: #0e7490; }
+  .wt-interval { background: #fee2e2; color: #b91c1c; }
+  .wt-hill { background: #ffedd5; color: #c2410c; }
+  .wt-trail { background: #ede9fe; color: #6d28d9; }
+  .wt-rest { background: #f1f5f9; color: var(--muted); }
+  .wt-race { background: #fef9c3; color: #a16207; }
+  .wt-kraft { background: #ffedd5; color: #c2410c; }
+  .day-row .desc { font-size: 0.85rem; color: var(--text); margin-top: 2px; }
+  .day-row .detail { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+  .day-row.rest .day-name { color: var(--muted); }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .stat-card .big { font-size: 2rem; font-weight: 700; color: var(--accent); }
+  .stat-card .label { font-size: 0.8rem; color: var(--muted); margin-top: 0.3rem; }
+
+  .volume-chart {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .volume-chart h3 { font-size: 0.95rem; margin-bottom: 1rem; }
+  .bar-chart { display: flex; align-items: flex-end; gap: 4px; height: 160px; }
+  .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; height: 100%; justify-content: flex-end; }
+  .bar {
+    width: 100%;
+    border-radius: 4px 4px 0 0;
+    min-height: 4px;
+    transition: all 0.3s;
+    cursor: pointer;
+    position: relative;
+  }
+  .bar:hover { opacity: 0.8; }
+  .bar-label { font-size: 0.6rem; color: var(--muted); writing-mode: vertical-lr; text-orientation: mixed; }
+  .bar.base { background: linear-gradient(180deg, #4ade80, #16a34a); }
+  .bar.build { background: linear-gradient(180deg, #fb923c, #ea580c); }
+  .bar.peak { background: linear-gradient(180deg, #f87171, #dc2626); }
+  .bar.taper { background: linear-gradient(180deg, #a78bfa, #7c3aed); }
+  .bar.race { background: linear-gradient(180deg, #fbbf24, #ca8a04); }
+
+  .tooltip {
+    position: fixed;
+    background: #1e293b;
+    color: #f1f5f9;
+    border: 1px solid #334155;
+    padding: 0.5rem 0.8rem;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    pointer-events: none;
+    z-index: 100;
+    display: none;
+  }
+
+  .tips-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-top: 1rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+  }
+  .tips-section h3 { font-size: 1rem; margin-bottom: 1rem; color: var(--accent); }
+  .tip-block { margin-bottom: 1.2rem; }
+  .tip-block h4 { font-size: 0.9rem; margin-bottom: 0.3rem; }
+  .tip-block p { font-size: 0.85rem; color: var(--muted); }
+
+  .hidden { display: none !important; }
+
+  @media (max-width: 600px) {
+    .hero h1 { font-size: 1.3rem; }
+    .race-info { gap: 0.6rem; }
+    .race-info .stat { min-width: 80px; padding: 0.5rem 0.8rem; }
+    .race-info .stat .val { font-size: 1.1rem; }
+    .container { padding: 0.8rem 0.6rem 3rem; }
+    .bar-chart { height: 120px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <h1>Churfirsten <span>Trail Run</span> – Panorama</h1>
+  <p class="subtitle">29. August 2026 · Unterwasser, Toggenburg</p>
+  <div class="race-info">
+    <div class="stat"><div class="val">25 km</div><div class="lbl">Distanz</div></div>
+    <div class="stat"><div class="val">1234 m</div><div class="lbl">Höhenmeter</div></div>
+    <div class="stat"><div class="val">~3:00 h</div><div class="lbl">Zielzeit</div></div>
+    <div class="stat"><div class="val" id="weeksLeft">19</div><div class="lbl">Wochen</div></div>
+  </div>
+</div>
+
+<div class="countdown-bar">
+  <div><span class="days" id="daysLeft">0</span> <span style="color:var(--muted)">Tage bis zum Start</span></div>
+  <div class="progress-wrap">
+    <div class="progress-bg"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress-label" id="progressLabel"></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="active" data-tab="plan">Trainingsplan</button>
+  <button data-tab="stats">Statistik</button>
+  <button data-tab="tips">Tipps & Ernährung</button>
+</div>
+
+<div class="container">
+  <div id="tab-plan">
+    <div class="phase-overview" id="phaseOverview"></div>
+    <div id="weeksList"></div>
+  </div>
+
+  <div id="tab-stats" class="hidden">
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="volume-chart">
+      <h3>Wochenkilometer-Übersicht</h3>
+      <div class="bar-chart" id="barChart"></div>
+    </div>
+    <div class="volume-chart">
+      <h3>Höhenmeter pro Woche</h3>
+      <div class="bar-chart" id="barChartHM"></div>
+    </div>
+  </div>
+
+  <div id="tab-tips" class="hidden">
+    <div class="tips-section">
+      <h3>Trail-spezifische Tipps</h3>
+      <div class="tip-block">
+        <h4>Bergauf-Technik</h4>
+        <p>Bei steilen Anstiegen auf kurze, effiziente Schritte wechseln. Stöcke können bei 1234 hm+ ein entscheidender Vorteil sein. Übe den Einsatz ab der Build-Phase regelmässig. Hände auf die Oberschenkel stützen bei sehr steilen Passagen spart Energie.</p>
+      </div>
+      <div class="tip-block">
+        <h4>Bergab-Technik</h4>
+        <p>Leicht nach vorne lehnen, Blick 2–3 Meter voraus. Kurze, schnelle Schritte statt grosser Sprünge – das schont die Oberschenkel-Muskulatur. Die Abfahrten vom Stöfeli und zurück nach Unterwasser sind deine Chance, Zeit gutzumachen.</p>
+      </div>
+      <div class="tip-block">
+        <h4>Pacing-Strategie für 3h</h4>
+        <p>Durchschnitts-Pace: ca. 7:12 min/km inkl. Höhenmeter. Starte konservativ (8:00–8:30 bergauf), halte dich auf Flachstücken bei 5:30–6:00. Die ersten 10 km bis Stöfeli (Höchstpunkt) sind die härtesten – teile dir die Kraft ein. Negative Splits auf der zweiten Hälfte anpeilen.</p>
+      </div>
+      <div class="tip-block">
+        <h4>Ernährung im Rennen</h4>
+        <p>Bei ~3h Laufzeit: alle 30–40 Minuten ein Gel oder Riegel. Starte mit der Verpflegung früh (nach 25 Min.). Insgesamt 3–4 Gels + Elektrolyte. An den Verpflegungsposten Wasser und Iso trinken. Probiere alles vorher im Training – nichts Neues am Renntag!</p>
+      </div>
+      <div class="tip-block">
+        <h4>Ernährung im Training</h4>
+        <p>Kohlenhydrate sind dein Freund: 5–7g/kg Körpergewicht pro Tag in Belastungswochen. Protein nach jeder Einheit (20–30g innerhalb 30 Min.). Vor langen Läufen: leicht verdauliche Mahlzeit 2–3h vorher. Übe das «Race-Frühstück» in den letzten Wochen.</p>
+      </div>
+      <div class="tip-block">
+        <h4>Ausrüstung</h4>
+        <p>Trail-Schuhe mit gutem Grip (Stollenprofil für alpine Wege). Laufweste mit Softflasks (mind. 1L). Stöcke (faltbar) für die grossen Anstiege. Wechselkleidung/Windjacke je nach Wetter auf 1500m+ Höhe. GPS-Uhr für Pacing.</p>
+      </div>
+      <div class="tip-block">
+        <h4>Regeneration</h4>
+        <p>Schlaf ist das wichtigste Recovery-Tool: 7–9 Stunden pro Nacht. Nach harten Einheiten: leichtes Dehnen, Foam-Rolling. Ruhetage sind NICHT optional – hier wird die Leistung aufgebaut. Bei Übermüdung lieber einen Tag mehr Pause als eine Verletzung riskieren.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const RACE_DATE = new Date(2026, 7, 29);
+const PLAN_START = new Date(2026, 3, 20);
+const TOTAL_WEEKS = 19;
+
+const phases = [
+  { name: 'Grundlage', key: 'base', weeks: [1,2,3,4,5], desc: 'Aerobe Basis & Gewöhnung' },
+  { name: 'Aufbau', key: 'build', weeks: [6,7,8,9,10,11], desc: 'Umfang & Intensität steigern' },
+  { name: 'Spitze', key: 'peak', weeks: [12,13,14,15,16], desc: 'Maximale Belastung & Wettkampfhärte' },
+  { name: 'Tapering', key: 'taper', weeks: [17,18], desc: 'Reduktion & Erholung' },
+  { name: 'Rennen', key: 'race', weeks: [19], desc: 'Rennwoche!' },
+];
+
+function getPhase(w) {
+  for (const p of phases) if (p.weeks.includes(w)) return p;
+  return phases[0];
+}
+
+const plan = [
+  { week:1, km:28, hm:350, days:[
+    { day:'Mo', type:'kraft', title:'Kraft & Stabilität', desc:'40 Min. Rumpf- und Beintraining', detail:'Squats, Lunges, Planks, Einbeinstand, Wadenheben. 3×12 Wdh. Trail-Fokus: Stabilität und Rumpf.' },
+    { day:'Di', type:'easy', title:'Lockerer Lauf', desc:'30 Min. lockerer Dauerlauf, flach', detail:'Puls: Zone 2 (65–75% HFmax). Laufe so, dass du dich unterhalten könntest.' },
+    { day:'Mi', type:'easy', title:'Lockerer Lauf', desc:'35 Min. leichter Dauerlauf', detail:'Gleichmässiges Tempo, Zone 2. Optional: 4×100m Steigerungen am Ende.' },
+    { day:'Do', type:'rest', title:'Ruhetag', desc:'Aktive Erholung oder frei', detail:'Spazieren, leichtes Stretching, Foam Rolling.' },
+    { day:'Fr', type:'easy', title:'Lockerer Lauf', desc:'30 Min. lockerer Dauerlauf', detail:'Flach oder leicht hügelig. Zone 2.' },
+    { day:'Sa', type:'long', title:'Langer Lauf', desc:'60 Min. langer Dauerlauf mit leichten Hügeln', detail:'8–9 km. Gleichmässiges Tempo. Erste Gewöhnung an Steigungen.' },
+    { day:'So', type:'rest', title:'Ruhetag', desc:'Komplette Pause', detail:'Regeneration. Gut essen, gut schlafen.' },
+  ]},
+  { week:2, km:32, hm:400, days:[
+    { day:'Mo', type:'kraft', title:'Kraft & Stabilität', desc:'45 Min. Ganzkörper-Krafttraining', detail:'Fokus Beine: Step-ups, Bulgarian Split Squats, Calf Raises. Core: Plank-Variationen.' },
+    { day:'Di', type:'easy', title:'Lockerer Lauf', desc:'35 Min. Dauerlauf', detail:'Zone 2. Achte auf saubere Lauftechnik.' },
+    { day:'Mi', type:'easy', title:'Lockerer Lauf + Steigerungen', desc:'35 Min. + 5×100m Steigerungen', detail:'Steigerungen am Ende: progressiv von locker auf 90% beschleunigen.' },
+    { day:'Do', type:'rest', title:'Ruhetag', desc:'Aktive Erholung', detail:'Leichtes Yoga oder Spaziergang.' },
+    { day:'Fr', type:'hill', title:'Hügellauf', desc:'35 Min. mit 4×3 Min. bergauf', detail:'Mässig steile Steigung (6–10%). Bergauf zügig, runter locker traben.' },
+    { day:'Sa', type:'long', title:'Langer Lauf', desc:'70 Min. langer Lauf, hügelig', detail:'10 km. Suche eine Route mit 150–200 hm. Zone 2–3.' },
+    { day:'So', type:'rest', title:'Ruhetag', desc:'Regeneration', detail:'Stretching, genug Protein essen.' },
+  ]},
+  { week:3, km:35, hm:500, days:[
+    { day:'Mo', type:'kraft', title:'Kraft & Stabilität', desc:'40 Min. Bein- und Core-Training', detail:'Treppen-Training: Step-ups mit Gewicht, Pistol Squats (Progressionen), Plank 3×45s.' },
+    { day:'Di', type:'easy', title:'Lockerer Lauf', desc:'40 Min. Dauerlauf', detail:'Zone 2. Lauf auf weichem Untergrund wenn möglich.' },
+    { day:'Mi', type:'interval', title:'Tempolauf', desc:'10 Min. warm-up, 3×6 Min. Tempo, 3 Min. Pause', detail:'Tempo-Intervalle in Zone 3–4. Sollte sich «angenehm hart» anfühlen.' },
+    { day:'Do', type:'rest', title:'Ruhetag', desc:'Frei oder leichtes Stretching', detail:'Foam Rolling für Waden und IT-Band.' },
+    { day:'Fr', type:'easy', title:'Lockerer Lauf', desc:'35 Min. easy', detail:'Zone 2, flach. Mentale Lockerheit.' },
+    { day:'Sa', type:'trail', title:'Trail-Lauf', desc:'75 Min. auf Trails mit 250 hm', detail:'12 km. Erste richtige Trail-Einheit. Übe technisches Laufen bergab.' },
+    { day:'So', type:'rest', title:'Ruhetag', desc:'Komplette Erholung', detail:'Beine hochlagern. Proteinreiche Mahlzeit.' },
+  ]},
+  { week:4, km:25, hm:300, days:[
+    { day:'Mo', type:'kraft', title:'Leichtes Krafttraining', desc:'30 Min. reduziertes Krafttraining', detail:'Erholungswoche! Weniger Gewicht, Fokus auf Mobilität und Beweglichkeit.' },
+    { day:'Di', type:'easy', title:'Lockerer Lauf', desc:'30 Min. sehr locker', detail:'Reduziertes Tempo, Zone 1–2.' },
+    { day:'Mi', type:'easy', title:'Lockerer Lauf', desc:'30 Min. locker', detail:'Zone 2. Geniesse den Lauf.' },
+    { day:'Do', type:'rest', title:'Ruhetag', desc:'Frei', detail:'Erholung ist Training!' },
+    { day:'Fr', type:'rest', title:'Ruhetag', desc:'Frei', detail:'Spazieren oder leichtes Schwimmen.' },
+    { day:'Sa', type:'long', title:'Mittellanger Lauf', desc:'50 Min. lockerer Lauf, leicht hügelig', detail:'8 km. Zone 2. Keine Heldentaten – Erholungswoche.' },
+    { day:'So', type:'rest', title:'Ruhetag', desc:'Pause', detail:'Bereit für den Aufbau-Block!' },
+  ]},
+  { week:5, km:38, hm:550, days:[
+    { day:'Mo', type:'kraft', title:'Kraft & Mobilität', desc:'45 Min. Krafttraining + Dehnen', detail:'Exzentrische Beinübungen (Bergab-Vorbereitung): Step-downs, Nordic Hamstrings.' },
+    { day:'Di', type:'easy', title:'Lockerer Lauf', desc:'40 Min. Dauerlauf', detail:'Zone 2. Langsam wieder Volumen aufbauen.' },
+    { day:'Mi', type:'interval', title:'Intervall-Training', desc:'15 Min. WU, 6×3 Min. schnell / 2 Min. Pause', detail:'Zone 4. Kurze, knackige Intervalle. Bergauf wenn möglich.' },
+    { day:'Do', type:'rest', title:'Ruhetag', desc:'Aktive Erholung', detail:'Spaziergang oder leichtes Schwimmen.' },
+    { day:'Fr', type:'easy', title:'Lockerer Lauf', desc:'35 Min. easy', detail:'Zone 2, locker bleiben.' },
+    { day:'Sa', type:'trail', title:'Langer Trail-Lauf', desc:'90 Min. Trail mit 350 hm', detail:'14 km. Übe bergauf mit Stöcken. Verpflegung mitnehmen und testen.' },
+    { day:'So', type:'rest', title:'Ruhetag', desc:'Regeneration', detail:'Genug schlafen, gut essen.' },
+  ]},
+  { week:6, km:42, hm:650, days:[
+    { day:'Mo', type:'kraft', title:'Krafttraining', desc:'45 Min. Trail-spezifische Kraft', detail:'Weighted Lunges, Box Jumps, Single Leg Deadlifts, Plank-Variationen.' },
+    { day:'Di', type:'hill', title:'Berglauf-Intervalle', desc:'15 Min. WU, 5×4 Min. bergauf, runter traben', detail:'Steigung 8–12%. Bergauf in Zone 4, Tempo das du 4 Min. halten kannst.' },
+    { day:'Mi', type:'easy', title:'Lockerer Lauf + Steigerungen', desc:'40 Min. + 6×100m', detail:'Zone 2, am Ende Steigerungen auf 85–90%.' },
+    { day:'Do', type:'easy', title:'Lockerer Lauf', desc:'35 Min. Dauerlauf', detail:'Zone 2. Einlaufen in den Aufbau-Block.' },
+    { day:'Fr', type:'rest', title:'Ruhetag', desc:'Frei', detail:'Erholung vor dem Wochenende.' },
+    { day:'Sa', type:'trail', title:'Langer Trail-Lauf', desc:'100 Min. Trail mit 400 hm', detail:'15 km. Verpflegungsstrategie testen (Gel alle 35 Min).' },
+    { day:'So', type:'easy', title:'Regenerationslauf', desc:'25 Min. sehr locker', detail:'Nur lockeres Auslaufen, Zone 1.' },
+  ]},
+  { week:7, km:45, hm:750, days:[
+    { day:'Mo', type:'kraft', title:'Krafttraining', desc:'45 Min. Beine + Core', detail:'Schwerer: Kniebeugen, Ausfallschritte mit Gewicht, Wand-Sit, Plank.' },
+    { day:'Di', type:'easy', title:'Lockerer Lauf', desc:'40 Min. easy', detail:'Zone 2. Flach.' },
+    { day:'Mi', type:'interval', title:'Tempo-Intervalle', desc:'15 Min. WU, 4×8 Min. Tempo, 3 Min. Pause', detail:'Zone 3–4. Tempohärte aufbauen. Ziel: 5:30–6:00 min/km auf Flach.' },
+    { day:'Do', type:'easy', title:'Lockerer Lauf', desc:'35 Min. regenerativ', detail:'Zone 1–2. Beine lockern.' },
+    { day:'Fr', type:'rest', title:'Ruhetag', desc:'Frei', detail:'Mental vorbereiten auf Wochenend-Trail.' },
+    { day:'Sa', type:'trail', title:'Langer Trail-Lauf', desc:'2h Trail mit 500 hm', detail:'17 km. Übe Bergab-Technik bewusst. Stöcke einsetzen.' },
+    { day:'So', type:'easy', title:'Regenerationslauf', desc:'25 Min. sehr locker', detail:'Zone 1, nur lockern.' },
+  ]},
+  { week:8, km:30, hm:400, days:[
+    { day:'Mo', type:'kraft', title:'Leichtes Krafttraining', desc:'30 Min. Mobilität + leichte Kraft', detail:'Erholungswoche! Fokus Dehnung, Foam Rolling, leichte Übungen.' },
+    { day:'Di', type:'easy', title:'Lockerer Lauf', desc:'30 Min. locker', detail:'Reduziertes Volumen. Zone 2.' },
+    { day:'Mi', type:'easy', title:'Lockerer Lauf', desc:'30 Min. easy', detail:'Zone 2, geniessen.' },
+    { day:'Do', type:'rest', title:'Ruhetag', desc:'Frei', detail:'Erholung.' },
+    { day:'Fr', type:'easy', title:'Lockerer Lauf', desc:'30 Min.', detail:'Zone 2, flach.' },
+    { day:'Sa', type:'long', title:'Mittellanger Lauf', desc:'60 Min. hügelig', detail:'10 km. Locker aber mit etwas Steigung. Zone 2.' },
+    { day:'So', type:'rest', title:'Ruhetag', desc:'Pause', detail:'Bereit für den nächsten Block.' },
+  ]},
+  { week:9, km:48, hm:800, days:[
+    { day:'Mo', type:'kraft', title:'Krafttraining', desc:'50 Min. Trail-Kraft', detail:'Exzentrische Belastung: Bergab-Lunges, Nordic Hamstrings, Step-downs.' },
+    { day:'Di', type:'easy', title:'Lockerer Lauf', desc:'40 Min. Dauerlauf', detail:'Zone 2. Zurück im Aufbau.' },
+    { day:'Mi', type:'hill', title:'Berglauf-Intervalle', desc:'15 Min. WU, 6×4 Min. bergauf steil', detail:'Steigung 10–15%. Power-Hiking bergauf üben (Rennstrategie!).' },
+    { day:'Do', type:'easy', title:'Lockerer Lauf', desc:'40 Min. + 4×150m Steigerungen', detail:'Zone 2, am Ende kontrollierte Steigerungen.' },
+    { day:'Fr', type:'rest', title:'Ruhetag', desc:'Frei', detail:'Erholung.' },
+    { day:'Sa', type:'trail', title:'Langer Trail-Lauf', desc:'2h15 Trail mit 550 hm', detail:'18 km. Simuliere Renn-Bedingungen: Verpflegung, Stöcke, Tempo.' },
+    { day:'So', type:'easy', title:'Regenerationslauf', desc:'25 Min. locker', detail:'Zone 1, aktive Erholung.' },
+  ]},
+  { week:10, km:50, hm:900, days:[
+    { day:'Mo', type:'kraft', title:'Krafttraining', desc:'45 Min. Bein- und Core-Kraft', detail:'Maximalkraft: weniger Wdh., mehr Gewicht. Squats 4×6, Deadlifts 4×6.' },
+    { day:'Di', type:'easy', title:'Lockerer Lauf', desc:'45 Min. Dauerlauf', detail:'Zone 2. Umfang-Höhepunkt der Aufbauphase.' },
+    { day:'Mi', type:'interval', title:'Fartlek', desc:'45 Min. Fartlek: 8× (2 Min. schnell / 2 Min. locker)', detail:'Tempo wechseln nach Gefühl. Mal bergauf, mal flach. Zone 3–4.' },
+    { day:'Do', type:'easy', title:'Lockerer Lauf', desc:'35 Min. regenerativ', detail:'Zone 1–2.' },
+    { day:'Fr', type:'rest', title:'Ruhetag', desc:'Frei', detail:'Erholung.' },
+    { day:'Sa', type:'trail', title:'Langer Trail-Lauf', desc:'2h30 Trail mit 600 hm', detail:'20 km. Längster Lauf im Aufbau. Pacing üben: konservativ starten!' },
+    { day:'So', type:'rest', title:'Ruhetag', desc:'Komplette Pause', detail:'Regeneration. Massage oder Sauna.' },
+  ]},
+  { week:11, km:45, hm:800, days:[
+    { day:'Mo', type:'kraft', title:'Krafttraining', desc:'45 Min. Trail-Kraft', detail:'Trail-Kraft: Step-ups hoch, Lunges, Core-Rotation.' },
+    { day:'Di', type:'easy', title:'Lockerer Lauf', desc:'40 Min. easy', detail:'Zone 2.' },
+    { day:'Mi', type:'hill', title:'Bergintervalle lang', desc:'15 Min. WU, 4×6 Min. bergauf, locker zurück', detail:'Längere Bergauf-Intervalle. Übe konstantes Tempo am Berg.' },
+    { day:'Do', type:'easy', title:'Lockerer Lauf + Steigerungen', desc:'40 Min. + 6×100m', detail:'Zone 2, lockere Steigerungen.' },
+    { day:'Fr', type:'rest', title:'Ruhetag', desc:'Frei', detail:'Beine schonen.' },
+    { day:'Sa', type:'trail', title:'Trail-Lauf mit Renn-Simulation', desc:'2h Trail mit 500 hm', detail:'17 km. Laufe Teile mit Race-Pace. Verpflegung exakt wie im Rennen.' },
+    { day:'So', type:'easy', title:'Regenerationslauf', desc:'25 Min. locker', detail:'Zone 1.' },
+  ]},
+  { week:12, km:52, hm:1000, days:[
+    { day:'Mo', type:'kraft', title:'Krafttraining', desc:'45 Min. Maximalkraft + Core', detail:'Peak-Phase beginnt! Schwere Beinarbeit: Squats, Deadlifts. Core für Stabilität am Berg.' },
+    { day:'Di', type:'interval', title:'VO2max-Intervalle', desc:'15 Min. WU, 5×4 Min. hart / 3 Min. Pause', detail:'Zone 4–5. Maximale Sauerstoffaufnahme trainieren. Alles geben!' },
+    { day:'Mi', type:'easy', title:'Regenerationslauf', desc:'30 Min. sehr locker', detail:'Zone 1. Nur lockern.' },
+    { day:'Do', type:'hill', title:'Langer Berglauf', desc:'60 Min. mit 400 hm kontinuierlich bergauf/bergab', detail:'Suche eine Route mit langem Anstieg. Übe Power-Hiking und fliessenden Übergang zum Laufen.' },
+    { day:'Fr', type:'rest', title:'Ruhetag', desc:'Frei', detail:'Erholung vor dem Schlüssel-Wochenende.' },
+    { day:'Sa', type:'trail', title:'Schlüssel-Trail-Lauf', desc:'2h45 Trail mit 700 hm', detail:'22 km. Dein härtester Lauf! Simuliere Rennbedingungen komplett.' },
+    { day:'So', type:'rest', title:'Ruhetag', desc:'Komplette Pause', detail:'Regeneration ist jetzt kritisch.' },
+  ]},
+  { week:13, km:48, hm:900, days:[
+    { day:'Mo', type:'kraft', title:'Krafttraining', desc:'40 Min. Kraftausdauer', detail:'Kraftausdauer: mehr Wdh., weniger Gewicht. 3×15 für alle Übungen.' },
+    { day:'Di', type:'easy', title:'Lockerer Lauf', desc:'40 Min. easy', detail:'Zone 2. Erholung vom Wochenende.' },
+    { day:'Mi', type:'interval', title:'Tempo-Dauerlauf', desc:'15 Min. WU, 25 Min. Tempo (Zone 3), 10 Min. CD', detail:'Zusammenhängender Tempolauf. Sollte sich «kontrolliert hart» anfühlen.' },
+    { day:'Do', type:'easy', title:'Lockerer Lauf', desc:'35 Min. regenerativ', detail:'Zone 2, flach.' },
+    { day:'Fr', type:'rest', title:'Ruhetag', desc:'Frei', detail:'Erholung.' },
+    { day:'Sa', type:'trail', title:'Trail-Lauf', desc:'2h Trail mit 550 hm', detail:'18 km. Fokus Bergab-Technik und Tempo auf Flachstücken.' },
+    { day:'So', type:'easy', title:'Regenerationslauf', desc:'25 Min. locker', detail:'Zone 1.' },
+  ]},
+  { week:14, km:50, hm:950, days:[
+    { day:'Mo', type:'kraft', title:'Krafttraining', desc:'45 Min. Beine + Core', detail:'Letzte schwere Woche. Squats, Lunges, Deadlifts, Core-Rotation.' },
+    { day:'Di', type:'hill', title:'Berglauf-Intervalle', desc:'15 Min. WU, 8×3 Min. bergauf, runter joggen', detail:'Kurz und knackig. Bergauf in Zone 4–5.' },
+    { day:'Mi', type:'easy', title:'Lockerer Lauf', desc:'35 Min. easy', detail:'Zone 2, Erholung.' },
+    { day:'Do', type:'interval', title:'Fahrtspiel', desc:'50 Min. Fartlek auf Trail', detail:'Natürliches Tempo-Wechselspiel am Berg: schnell bergauf, kontrolliert bergab.' },
+    { day:'Fr', type:'rest', title:'Ruhetag', desc:'Frei', detail:'Erholung.' },
+    { day:'Sa', type:'trail', title:'Langer Trail-Lauf', desc:'2h30 Trail mit 650 hm', detail:'20 km. Vorletzter langer Lauf. Race-Pace auf den letzten 5 km.' },
+    { day:'So', type:'rest', title:'Ruhetag', desc:'Pause', detail:'Regeneration.' },
+  ]},
+  { week:15, km:45, hm:800, days:[
+    { day:'Mo', type:'kraft', title:'Krafttraining', desc:'35 Min. Letzte harte Krafteinheit', detail:'Letzte harte Krafteinheit. Ab jetzt nur noch Erhalt.' },
+    { day:'Di', type:'interval', title:'Race-Pace Intervalle', desc:'15 Min. WU, 3×10 Min. Race-Pace, 4 Min. Pause', detail:'Laufe in deinem Ziel-Renntempo (7:00–7:15 min/km Durchschnitt).' },
+    { day:'Mi', type:'easy', title:'Lockerer Lauf', desc:'40 Min. easy', detail:'Zone 2.' },
+    { day:'Do', type:'easy', title:'Lockerer Lauf', desc:'35 Min.', detail:'Zone 2.' },
+    { day:'Fr', type:'rest', title:'Ruhetag', desc:'Frei', detail:'Erholung.' },
+    { day:'Sa', type:'trail', title:'Trail-Lauf', desc:'100 Min. Trail mit 500 hm', detail:'15 km. Letzte lange Trail-Einheit. Geniesse es!' },
+    { day:'So', type:'rest', title:'Ruhetag', desc:'Pause', detail:'Übergang zum Tapering.' },
+  ]},
+  { week:16, km:38, hm:600, days:[
+    { day:'Mo', type:'kraft', title:'Leichtes Krafttraining', desc:'30 Min. Erhalt', detail:'Leichte Gewichte, Mobilität. Kein Muskelkater erzeugen!' },
+    { day:'Di', type:'interval', title:'Kurze Tempointervalle', desc:'15 Min. WU, 6×2 Min. schnell, 2 Min. Pause', detail:'Schnelle Beine behalten, aber Volumen reduzieren.' },
+    { day:'Mi', type:'easy', title:'Lockerer Lauf', desc:'35 Min. easy', detail:'Zone 2. Volumen beginnt zu sinken.' },
+    { day:'Do', type:'easy', title:'Lockerer Lauf', desc:'30 Min.', detail:'Zone 2.' },
+    { day:'Fr', type:'rest', title:'Ruhetag', desc:'Frei', detail:'Erholung.' },
+    { day:'Sa', type:'trail', title:'Trail-Lauf', desc:'75 Min. Trail mit 350 hm', detail:'12 km. Locker, entspannt, ohne Druck.' },
+    { day:'So', type:'rest', title:'Ruhetag', desc:'Pause', detail:'Tapering beginnt!' },
+  ]},
+  { week:17, km:28, hm:350, days:[
+    { day:'Mo', type:'kraft', title:'Leichtes Krafttraining', desc:'25 Min. nur Erhalt + Mobilität', detail:'Tapering! Sehr leichte Gewichte, Fokus Beweglichkeit und Aktivierung.' },
+    { day:'Di', type:'easy', title:'Lockerer Lauf', desc:'30 Min. locker', detail:'Zone 2. Weniger ist mehr.' },
+    { day:'Mi', type:'interval', title:'Kurze Aktivierung', desc:'20 Min. WU, 4×90s schnell, 2 Min. Pause', detail:'Nur kurze Reize setzen, Beine wach halten.' },
+    { day:'Do', type:'rest', title:'Ruhetag', desc:'Frei', detail:'Erholung und Schlaf.' },
+    { day:'Fr', type:'easy', title:'Lockerer Lauf', desc:'25 Min. locker + 3×100m Steigerungen', detail:'Beine aktivieren, nicht ermüden.' },
+    { day:'Sa', type:'trail', title:'Kurzer Trail-Lauf', desc:'50 Min. lockerer Trail', detail:'8 km. Vertrauen tanken auf dem Trail. Zone 2.' },
+    { day:'So', type:'rest', title:'Ruhetag', desc:'Pause', detail:'Rennwoche naht!' },
+  ]},
+  { week:18, km:18, hm:200, days:[
+    { day:'Mo', type:'kraft', title:'Leichtes Krafttraining', desc:'20 Min. Aktivierung + Mobilität', detail:'Nur leichte Aktivierung. Kein Muskelkater! Dehnen, Foam Rolling, leichte Core-Übungen.' },
+    { day:'Di', type:'easy', title:'Lockerer Lauf', desc:'25 Min. easy', detail:'Zone 2. Sehr locker.' },
+    { day:'Mi', type:'interval', title:'Kurze Aktivierung', desc:'15 Min. WU, 3×60s Race-Pace, 2 Min. Pause', detail:'Nur um die Beine an das Renntempo zu erinnern.' },
+    { day:'Do', type:'easy', title:'Lockerer Lauf', desc:'20 Min. locker', detail:'Zone 1–2. Kurz und leicht.' },
+    { day:'Fr', type:'rest', title:'Ruhetag', desc:'Frei', detail:'Carbo-Loading starten. Pasta, Reis, Kartoffeln. Ausrüstung checken!' },
+    { day:'Sa', type:'easy', title:'Shakeout Run', desc:'15 Min. ganz locker + 3×Steigerungen', detail:'Nur ein paar Minuten um die Beine zu lockern. Früh ins Bett!' },
+    { day:'So', type:'rest', title:'Ruhetag', desc:'Carbo-Loading Tag 2', detail:'Pre-Race-Abendessen testen. Früh schlafen.' },
+  ]},
+  { week:19, km:30, hm:1234, days:[
+    { day:'Mo', type:'kraft', title:'Letzte Aktivierung', desc:'15 Min. ganz leichte Mobilität + Core', detail:'Nur Aktivierung, kein Krafttraining! Leichtes Dehnen, Foam Rolling, mentale Vorbereitung.' },
+    { day:'Di', type:'easy', title:'Leichter Shakeout', desc:'15 Min. ganz locker', detail:'Zone 1. Nur um sich zu bewegen.' },
+    { day:'Mi', type:'rest', title:'Ruhetag', desc:'Frei', detail:'Ausrüstung final checken. Gels, Stöcke, Schuhe, Weste.' },
+    { day:'Do', type:'rest', title:'Ruhetag', desc:'Anreise / Erholung', detail:'Strecke anschauen wenn möglich. Früh schlafen.' },
+    { day:'Fr', type:'easy', title:'Kurzer Shakeout', desc:'10 Min. locker + 2 Steigerungen', detail:'Nur aktivieren. Beine bewegen. Carbo-Loading.' },
+    { day:'Sa', type:'race', title:'🏔️ RENNTAG – CT25 Panorama!', desc:'25 km, 1234 hm+ – Ziel: ca. 3:00h', detail:'Start konservativ. Power-Hike die Anstiege. Geniesse die Aussicht auf die Churfirsten!' },
+    { day:'So', type:'rest', title:'Regeneration', desc:'Erholung & Feiern!', detail:'Du hast es geschafft! Stolz sein. Gut essen. Beine hochlegen.' },
+  ]},
+];
+
+let completed = JSON.parse(localStorage.getItem('ct25_completed') || '{}');
+let openWeeks = JSON.parse(localStorage.getItem('ct25_open') || '{}');
+let activeTab = 'plan';
+let filterPhase = null;
+
+function save() {
+  localStorage.setItem('ct25_completed', JSON.stringify(completed));
+  localStorage.setItem('ct25_open', JSON.stringify(openWeeks));
+}
+
+function getMonday(weekNum) {
+  const d = new Date(PLAN_START);
+  d.setDate(d.getDate() + (weekNum - 1) * 7);
+  return d;
+}
+
+function formatDate(d) {
+  return d.toLocaleDateString('de-CH', { day: '2-digit', month: '2-digit' });
+}
+
+function getDayDate(weekNum, dayIndex) {
+  const monday = getMonday(weekNum);
+  const d = new Date(monday);
+  d.setDate(d.getDate() + dayIndex);
+  return d;
+}
+
+function updateCountdown() {
+  const now = new Date();
+  const diff = RACE_DATE - now;
+  const days = Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+  const totalDays = Math.ceil((RACE_DATE - PLAN_START) / (1000 * 60 * 60 * 24));
+  const elapsed = totalDays - days;
+  const pct = Math.min(100, Math.max(0, (elapsed / totalDays) * 100));
+  const weeksLeft = Math.ceil(days / 7);
+
+  document.getElementById('daysLeft').textContent = days;
+  document.getElementById('weeksLeft').textContent = weeksLeft;
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = Math.round(pct) + '% des Trainings absolviert';
+}
+
+function getCurrentWeek() {
+  const now = new Date();
+  const diff = now - PLAN_START;
+  const week = Math.floor(diff / (7 * 24 * 60 * 60 * 1000)) + 1;
+  return Math.max(1, Math.min(TOTAL_WEEKS, week));
+}
+
+function renderPhases() {
+  const el = document.getElementById('phaseOverview');
+  el.innerHTML = phases.map(p => `
+    <div class="phase-card ${p.key} ${filterPhase === p.key ? 'active' : ''}" onclick="togglePhaseFilter('${p.key}')">
+      <h3>${p.name}</h3>
+      <div class="weeks">Woche ${p.weeks[0]}–${p.weeks[p.weeks.length-1]} · ${p.desc}</div>
+    </div>
+  `).join('');
+}
+
+function togglePhaseFilter(key) {
+  filterPhase = filterPhase === key ? null : key;
+  renderPhases();
+  renderWeeks();
+}
+
+function renderWeeks() {
+  const el = document.getElementById('weeksList');
+  const currentWeek = getCurrentWeek();
+
+  const filtered = filterPhase
+    ? plan.filter(w => getPhase(w.week).key === filterPhase)
+    : plan;
+
+  el.innerHTML = filtered.map(w => {
+    const phase = getPhase(w.week);
+    const monday = getMonday(w.week);
+    const sunday = new Date(monday); sunday.setDate(sunday.getDate() + 6);
+    const isOpen = openWeeks[w.week] || w.week === currentWeek;
+    const isCurrent = w.week === currentWeek;
+
+    const dayDots = w.days.map((d, i) => {
+      const key = `${w.week}-${i}`;
+      return `<div class="dot ${completed[key] ? 'done' : ''}"></div>`;
+    }).join('');
+
+    const completedCount = w.days.filter((_, i) => completed[`${w.week}-${i}`]).length;
+
+    const dayRows = w.days.map((d, i) => {
+      const key = `${w.week}-${i}`;
+      const dayDate = getDayDate(w.week, i);
+      return `
+        <div class="day-row ${d.type === 'rest' ? 'rest' : ''}">
+          <div class="check ${completed[key] ? 'done' : ''}" onclick="toggleDay('${key}')">✓</div>
+          <div class="day-info">
+            <span class="day-name">${d.day}, ${formatDate(dayDate)}</span>
+            <span class="workout-type wt-${d.type}">${d.type === 'easy' ? 'Locker' : d.type === 'long' ? 'Lang' : d.type === 'interval' ? 'Intervall' : d.type === 'hill' ? 'Berglauf' : d.type === 'trail' ? 'Trail' : d.type === 'rest' ? 'Ruhe' : d.type === 'race' ? 'Rennen' : 'Kraft'}</span>
+            <div class="desc"><strong>${d.title}</strong> — ${d.desc}</div>
+            <div class="detail">${d.detail}</div>
+          </div>
+        </div>`;
+    }).join('');
+
+    return `
+      <div class="week-card" ${isCurrent ? 'style="border-color:var(--accent)"' : ''}>
+        <div class="week-header" onclick="toggleWeek(${w.week})">
+          <div class="left">
+            <span class="wnum">${isCurrent ? '▶ ' : ''}Woche ${w.week}</span>
+            <span class="phase-badge ${phase.key}">${phase.name}</span>
+            <span style="font-size:0.8rem;color:var(--muted)">${formatDate(monday)} – ${formatDate(sunday)}</span>
+          </div>
+          <div class="right">
+            <span class="km-total">${w.km} km · ${w.hm} hm</span>
+            <div class="week-progress">${dayDots}</div>
+            <span class="arrow ${isOpen ? 'open' : ''}">▼</span>
+          </div>
+        </div>
+        <div class="week-body ${isOpen ? 'open' : ''}">${dayRows}</div>
+      </div>`;
+  }).join('');
+}
+
+function toggleWeek(w) {
+  openWeeks[w] = !openWeeks[w];
+  save();
+  renderWeeks();
+}
+
+function toggleDay(key) {
+  completed[key] = !completed[key];
+  save();
+  renderWeeks();
+  if (activeTab === 'stats') renderStats();
+}
+
+function renderStats() {
+  const totalKm = plan.reduce((s, w) => s + w.km, 0);
+  const totalHm = plan.reduce((s, w) => s + w.hm, 0);
+  const totalDays = plan.reduce((s, w) => s + w.days.length, 0);
+  const doneDays = Object.keys(completed).filter(k => completed[k]).length;
+  const totalSessions = plan.reduce((s, w) => s + w.days.filter(d => d.type !== 'rest').length, 0);
+  const doneSessions = plan.reduce((s, w) => {
+    return s + w.days.filter((d, i) => d.type !== 'rest' && completed[`${w.week}-${i}`]).length;
+  }, 0);
+
+  document.getElementById('statsGrid').innerHTML = `
+    <div class="stat-card"><div class="big">${totalKm}</div><div class="label">Total Kilometer</div></div>
+    <div class="stat-card"><div class="big">${totalHm.toLocaleString()}</div><div class="label">Total Höhenmeter</div></div>
+    <div class="stat-card"><div class="big">${doneSessions}/${totalSessions}</div><div class="label">Einheiten erledigt</div></div>
+    <div class="stat-card"><div class="big">${Math.round(doneSessions/totalSessions*100)}%</div><div class="label">Fortschritt</div></div>
+  `;
+
+  const maxKm = Math.max(...plan.map(w => w.km));
+  const maxHm = Math.max(...plan.map(w => w.hm));
+
+  document.getElementById('barChart').innerHTML = plan.map(w => {
+    const phase = getPhase(w.week);
+    const h = (w.km / maxKm * 100);
+    return `<div class="bar-col">
+      <div class="bar ${phase.key}" style="height:${h}%"
+        onmouseenter="showTip(event, 'W${w.week}: ${w.km} km')"
+        onmouseleave="hideTip()"></div>
+      <span class="bar-label">${w.week}</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('barChartHM').innerHTML = plan.map(w => {
+    const phase = getPhase(w.week);
+    const h = (w.hm / maxHm * 100);
+    return `<div class="bar-col">
+      <div class="bar ${phase.key}" style="height:${h}%"
+        onmouseenter="showTip(event, 'W${w.week}: ${w.hm} hm')"
+        onmouseleave="hideTip()"></div>
+      <span class="bar-label">${w.week}</span>
+    </div>`;
+  }).join('');
+}
+
+function showTip(e, text) {
+  const tip = document.getElementById('tooltip');
+  tip.textContent = text;
+  tip.style.display = 'block';
+  tip.style.left = e.clientX + 10 + 'px';
+  tip.style.top = e.clientY - 30 + 'px';
+}
+function hideTip() { document.getElementById('tooltip').style.display = 'none'; }
+
+document.querySelectorAll('.tabs button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    activeTab = btn.dataset.tab;
+    document.getElementById('tab-plan').classList.toggle('hidden', activeTab !== 'plan');
+    document.getElementById('tab-stats').classList.toggle('hidden', activeTab !== 'stats');
+    document.getElementById('tab-tips').classList.toggle('hidden', activeTab !== 'tips');
+    if (activeTab === 'stats') renderStats();
+  });
+});
+
+updateCountdown();
+renderPhases();
+renderWeeks();
+setInterval(updateCountdown, 60000);
+</script>
+</body>
+</html>
